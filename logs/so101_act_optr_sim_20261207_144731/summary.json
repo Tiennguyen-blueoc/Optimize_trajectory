@@ -1,0 +1,54 @@
+{
+  "num_steps": 240,
+  "duration_s": 7.966666666666665,
+  "effective_fps": 30.000000000000007,
+  "raw_action": {
+    "rms_vel": 71.4439913914104,
+    "max_vel": 444.7767961899451,
+    "rms_acc": 3517.473252528124,
+    "max_acc": 22232.51053001471,
+    "rms_jerk": 191610.8082165593,
+    "max_jerk": 1052728.528330277,
+    "path_length_deg": 1286.9652719683722
+  },
+  "opt_action": {
+    "rms_vel": 19.408007976679528,
+    "max_vel": 78.73961522446727,
+    "rms_acc": 203.98021355729898,
+    "max_acc": 600.0000000000043,
+    "rms_jerk": 10201.896433747952,
+    "max_jerk": 36000.00000000026,
+    "path_length_deg": 338.2639215864939
+  },
+  "measured_state": {
+    "rms_vel": 19.152404909873454,
+    "max_vel": 78.1962907379593,
+    "rms_acc": 180.62488375921973,
+    "max_acc": 643.6106422753767,
+    "rms_jerk": 9463.923710282883,
+    "max_jerk": 31461.66245108456,
+    "path_length_deg": 333.15606467720346
+  },
+  "improvements": {
+    "rms_jerk_reduction_pct": 94.6757197421673,
+    "rms_acc_reduction_pct": 94.20094485691706,
+    "opt_vs_raw_rmse_deg": 4.526627776331263,
+    "state_tracking_rmse_deg": 1.1874761633508153
+  },
+  "latency_ms": {
+    "inference_mean": 0.05242999941401649,
+    "inference_max": 0.1145999995060265,
+    "optimizer_mean": 0.517174166619346,
+    "optimizer_max": 1.590399999258807,
+    "loop_mean": 0.5458099999638458,
+    "loop_max": 1.6916999993554782
+  },
+  "safety_interventions": {
+    "pos_clamped": 0,
+    "vel_clamped": 0,
+    "acc_clamped": 57,
+    "delta_clamped": 0
+  },
+  "run_dir": "logs\\so101_act_optr_sim_20261207_144731",
+  "finished_at_utc": "2026-12-07T07:47:31.158966+00:00"
+}

@@ -1,0 +1,110 @@
+{
+  "mode": "sim",
+  "model_repo_id": "spectrecipher/so101-act-demo-20k",
+  "control_fps": 30.0,
+  "n_action_steps": 25,
+  "optimizer_config": {
+    "enabled": true,
+    "temporal_ensemble": {
+      "enabled": true,
+      "coeff": 0.01
+    },
+    "qp_smoother": {
+      "enabled": true,
+      "horizon": 30,
+      "w_track": 1.0,
+      "w_vel": 0.05,
+      "w_acc": 0.5,
+      "w_jerk": 2.0,
+      "w_init_pos": 20.0,
+      "w_init_vel": 5.0,
+      "joint_track_scale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        4.0
+      ],
+      "joint_smooth_scale": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.15
+      ],
+      "admm_iterations": 8
+    },
+    "safety_filter": {
+      "enabled": true,
+      "pos_min": [
+        -120.0,
+        -100.0,
+        -100.0,
+        -110.0,
+        -160.0,
+        0.0
+      ],
+      "pos_max": [
+        120.0,
+        100.0,
+        100.0,
+        110.0,
+        160.0,
+        100.0
+      ],
+      "vel_max": [
+        90.0,
+        90.0,
+        100.0,
+        120.0,
+        150.0,
+        120.0
+      ],
+      "acc_max": [
+        350.0,
+        350.0,
+        400.0,
+        450.0,
+        600.0,
+        600.0
+      ],
+      "max_step_delta": [
+        10.0,
+        10.0,
+        12.0,
+        15.0,
+        18.0,
+        20.0
+      ]
+    },
+    "startup_ramp_steps": 30
+  },
+  "robot_config": {
+    "type": "so101_follower",
+    "id": "my_so101_follower",
+    "port": "COM3",
+    "use_degrees": true,
+    "control_fps": 30.0,
+    "max_relative_target": 15.0,
+    "joint_names": [
+      "shoulder_pan.pos",
+      "shoulder_lift.pos",
+      "elbow_flex.pos",
+      "wrist_flex.pos",
+      "wrist_roll.pos",
+      "gripper.pos"
+    ]
+  },
+  "run_dir": "logs\\so101_act_optr_sim_20261207_144731",
+  "joint_names": [
+    "shoulder_pan.pos",
+    "shoulder_lift.pos",
+    "elbow_flex.pos",
+    "wrist_flex.pos",
+    "wrist_roll.pos",
+    "gripper.pos"
+  ],
+  "started_at_utc": "2026-12-07T07:47:31.001953+00:00"
+}

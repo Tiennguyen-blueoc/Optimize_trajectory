@@ -1,0 +1,10 @@
+# Core dependencies (already available in standard Python scientific stack)
+numpy>=1.26.0
+PyYAML>=6.0
+matplotlib>=3.8.0
+torch>=2.1.0
+
+# Required for real SO-101 hardware & HuggingFace LeRobot ACT inference
+# Install with: pip install lerobot huggingface_hub
+# lerobot>=0.3.0
+# huggingface_hub>=0.25.0

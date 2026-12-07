@@ -1,0 +1,85 @@
+# Configuration for SO-101 Imitation Learning Inference + Trajectory Optimization
+# Model: https://huggingface.co/spectrecipher/so101-act-demo-20k
+
+model:
+  repo_id: "spectrecipher/so101-act-demo-20k"
+  device: "cuda"              # "cuda" or "cpu" (auto-falls back to cpu if cuda unavailable)
+  use_amp: false
+  chunk_size: 100             # ACT action chunk length (auto-overridden from model config if available)
+  n_action_steps: 25          # Re-query policy every N steps (1 = full closed-loop temporal ensemble)
+
+robot:
+  type: "so101_follower"
+  id: "my_so101_follower"
+  port: "COM3"                # Windows COM port (or /dev/ttyACM0 on Linux)
+  use_degrees: true           # SO-101 default in LeRobot (degrees for arm, 0-100 for gripper)
+  control_fps: 30.0           # Target control loop frequency (Hz)
+  max_relative_target: 15.0   # Hardware safety clamp per step (degrees)
+  joint_names:
+    - "shoulder_pan.pos"
+    - "shoulder_lift.pos"
+    - "elbow_flex.pos"
+    - "wrist_flex.pos"
+    - "wrist_roll.pos"
+    - "gripper.pos"
+  # Camera config for real robot mode (adjust index/resolution to match your training dataset)
+  cameras:
+    front:
+      type: "opencv"
+      index_or_path: 0
+      width: 640
+      height: 480
+      fps: 30
+    wrist:
+      type: "opencv"
+      index_or_path: 1
+      width: 640
+      height: 480
+      fps: 30
+
+optimizer:
+  enabled: true
+  # 1. Temporal Ensembling across overlapping ACT chunks
+  temporal_ensemble:
+    enabled: true
+    coeff: 0.01               # Exponential decay k in exp(-k * age); smaller = smoother, larger = more reactive
+
+  # 2. Minimum-Jerk Quadratic Program (QP) over the active action chunk
+  qp_smoother:
+    enabled: true
+    horizon: 30               # Number of future steps optimized per solve
+    w_track: 1.0              # Tracking weight to raw IL reference trajectory
+    w_vel: 0.05               # Velocity smoothness penalty
+    w_acc: 0.5                # Acceleration smoothness penalty
+    w_jerk: 2.0               # Jerk smoothness penalty (primary anti-jitter term)
+    w_init_pos: 20.0          # Anchoring weight to current robot state q0
+    w_init_vel: 5.0           # Anchoring weight to current robot velocity dq0
+    # Per-joint tracking multiplier (keep gripper crisp & responsive)
+    joint_track_scale: [1.0, 1.0, 1.0, 1.0, 1.0, 4.0]
+    joint_smooth_scale: [1.0, 1.0, 1.0, 1.0, 1.0, 0.15]
+    admm_iterations: 8        # Projected-constraint refinement iterations
+
+  # 3. Online Kinematic Safety Filter (hard constraints per step)
+  safety_filter:
+    enabled: true
+    # Joint position limits (degrees for arm joints, 0-100 for gripper)
+    pos_min: [-120.0, -100.0, -100.0, -110.0, -160.0, 0.0]
+    pos_max: [ 120.0,  100.0,  100.0,  110.0,  160.0, 100.0]
+    # Max joint velocity (deg/s or gripper units/s)
+    vel_max: [ 90.0,   90.0,   100.0,  120.0,  150.0, 120.0]
+    # Max joint acceleration (deg/s^2)
+    acc_max: [ 350.0,  350.0,  400.0,  450.0,  600.0, 600.0]
+    # Max allowed single-step delta from measured joint state (anti-jump guard)
+    max_step_delta: [10.0, 10.0, 12.0, 15.0, 18.0, 20.0]
+
+  # Smooth ramp from current pose to first predicted target at startup
+  startup_ramp_steps: 30
+
+logging:
+  log_dir: "logs"
+  run_name_prefix: "so101_act_optr"
+  flush_every_n_steps: 10
+  save_csv: true
+  save_jsonl: true
+  save_npz: true
+  auto_plot: true
